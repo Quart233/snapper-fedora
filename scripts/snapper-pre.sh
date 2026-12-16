@@ -5,6 +5,9 @@ set -e
 # ----------------
 # Creates a PRE snapshot before a DNF5 transaction begins.
 #
+# Snapshots are created only when goal_resolved recorded an upgrade
+# (package action U). Plain installs and removals are skipped.
+#
 # This script:
 # - Generates a description using snapper-desc.sh
 # - Stores the description and snapshot number in /run for later use
@@ -31,6 +34,11 @@ chmod 700 "$STATE_DIR"
 if [[ ! -d /usr/lib/sysimage/libdnf5 ]]; then
     mkdir -p /usr/lib/sysimage/libdnf5
     restorecon -q /usr/lib/sysimage/libdnf5 2>/dev/null || true
+fi
+
+# Everyday installs and removals do not need a root snapshot.
+if [[ ! -f "$STATE_DIR/snapper_upgrade_${PID}" ]]; then
+    exit 0
 fi
 
 # Get transaction description (GUI or CLI command)

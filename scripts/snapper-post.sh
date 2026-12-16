@@ -31,6 +31,9 @@ desc=$(cat "$DESC_FILE" 2>/dev/null || echo "")
 pre=$(cat "$PRE_FILE" 2>/dev/null || echo "")
 gui_pkg=$(cat "$GUI_FILE" 2>/dev/null || echo "")
 
+# Drop the upgrade flag even when this transaction was not snapshotted.
+rm -f "$STATE_DIR/snapper_upgrade_${PID}"
+
 # If no PRE snapshot exists, nothing to do
 [[ -z "$pre" ]] && exit 0
 

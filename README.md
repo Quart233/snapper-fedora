@@ -11,9 +11,9 @@ Automated Snapper + grub-btrfs setup for Fedora, including a WAL fix for libdnf5
   - Root (`/`)
   - Home (`/home`)
 - Integration with DNF5 (CLI + GUI)
-- Automatic pre/post snapshots for package transactions
+- Automatic pre/post snapshots when a transaction upgrades packages (plain installs and removals are skipped)
 - Clean snapshot descriptions:
-  - CLI → actual command (e.g. `dnf install vim`)
+  - CLI → actual command (e.g. `dnf upgrade`)
   - GUI → simplified (e.g. `GUI install firefox`)
 - Fix for RPM database inconsistency (SQLite WAL issue)
 - grub-btrfs integration for booting into snapshots
@@ -74,12 +74,12 @@ This setup works with:
 
 This is possible because Fedora 44 switches PackageKit to the new DNF5 backend built on libdnf5, allowing proper Snapper integration for both CLI and GUI package management.
 
-In this example, we use `htop` as a sample package and assume the PRE and POST snapshot numbers created are `1` and `2`.
+Pre/post snapshots are created only when the transaction upgrades at least one package (`dnf upgrade`, or a system update in GNOME Software / Discover). `dnf install` and `dnf remove` do not create snapshots.
 
-This installs the package and automatically creates PRE and POST snapshots.
+In this example, assume the PRE and POST snapshot numbers created by an upgrade are `1` and `2`.
 
 ```bash
-sudo dnf install htop
+sudo dnf upgrade
 ```
 
 This shows the filesystem changes between snapshot `1` (PRE) and snapshot `2` (POST).

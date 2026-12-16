@@ -3,9 +3,10 @@
 # Snapper integration with libdnf5 (DNF5 transactions)
 #
 # This file defines hooks that:
-# - Create PRE snapshots before transactions
+# - Snapshot root only when a transaction upgrades a package (action U)
+# - Skip plain installs and removals
 # - Capture GUI package details
-# - Create POST snapshots after transactions
+# - Create POST snapshots after upgrade transactions
 # - Apply WAL checkpoint fix for consistency
 #
 # Project: sysguides-snapper-fedora
@@ -13,7 +14,12 @@
 # Website: https://sysguides.com
 # GitHub: https://github.com/SysGuides/sysguides-snapper-fedora
 
-# Create PRE snapshot
+# Clear any stale upgrade flag, then mark this transaction if it upgrades a package.
+# The empty-filter line runs once, before the per-package line in the same hook.
+goal_resolved::::/usr/local/bin/snapper-upgrade-flag.sh ${pid} clear
+goal_resolved:*:::/usr/local/bin/snapper-upgrade-flag.sh ${pid} ${pkg.action}
+
+# Create PRE snapshot only when an upgrade was recorded
 pre_transaction::::/usr/local/bin/snapper-pre.sh ${pid}
 
 # Capture GUI package info (incoming packages)
